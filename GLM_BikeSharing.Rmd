@@ -93,7 +93,7 @@ glimpse(new_data)
 $HeatMap$ \
 We use a heatmap to see clearly the correlation matrix: \
 1. $temp$ and $atemp$ are high correllated , close to 1 so we can remove it one of them. \
-2. $Registered$/ $Casual$ and $Count$ are highly correlated which indicates that most of the bikes that are rented are registered , one of them we can eliminate.
+2. $Registered$/ $Casual$ and $Count$ are highly correlated which indicates that most of the bikes that are rented are registered. Since $casual + registered = cnt$, both have to be removed from the predictors, otherwise the model would see part of the response.
 
 ```{r}
 new_data2<- new_data %>% dplyr:: select(-season,-yr,-weathersit,-workingday,-holiday,-mnth,-weekday,-dteday)
@@ -224,13 +224,13 @@ ggplot(new_data, aes(x=cnt))+
 
 ### 4. Feature Engineering
 
-1. As wee see in Correlation matrix, we can delete $casual$ or $registered$.
+1. We remove both $casual$ and $registered$: they add up to $cnt$, so keeping either of them would leak the response into the predictors.
 2. We remove $atemp$  because is highly correllated with $temp$
 3. We remove $dteday$ because is not useful
 4. We remove $workingday$ because gives the same information of $weekdays$
 
 ```{r}
-new_data5<- new_data %>% dplyr:: select(-casual,-atemp,-dteday,-workingday)
+new_data5<- new_data %>% dplyr:: select(-casual,-registered,-atemp,-dteday,-workingday)
 glimpse(new_data5)
 ```
 

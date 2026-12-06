@@ -18,9 +18,9 @@ How many bikes will be rented today? This project models the daily count of rent
 | Days | 731 |
 | Variables | 16 |
 | Target | `cnt`, total rentals per day (22 to 8,714) |
-| Predictors | season, year, month, holiday, weekday, weather situation, temperature, humidity, wind speed, registered users |
+| Predictors | season, year, month, holiday, weekday, weather situation, temperature, humidity, wind speed, day index |
 
-`casual` is dropped because together with `registered` it adds up to the target; `atemp` (highly correlated with `temp`), `workingday` (redundant with `weekday`) and the date are dropped too. The data is split 70/30 into training and test sets.
+`casual` and `registered` are dropped because they add up to the target: keeping either would leak the answer into the predictors. `atemp` (highly correlated with `temp`), `workingday` (redundant with `weekday`) and the date are dropped too. The data is split 70/30 into training and test sets (`set.seed(123)`).
 
 <p float="left">
   <img src="https://user-images.githubusercontent.com/103529789/177041218-70db5e89-d15e-46be-861d-0565fc51c03a.png" width="350"/>
@@ -39,7 +39,7 @@ How many bikes will be rented today? This project models the daily count of rent
 | Quasi-Poisson regression | Same mean model, corrects the standard errors for overdispersion |
 | Negative binomial regression | Models the overdispersion explicitly with an extra parameter |
 
-The Poisson fit shows strong overdispersion (residual deviance 31,295 on 481 degrees of freedom), which is what motivates the two alternatives.
+The Poisson fit shows strong overdispersion (residual deviance 78,825 on 482 degrees of freedom, Pearson dispersion about 151), which is what motivates the two alternatives. The negative binomial model is reduced with stepwise AIC selection.
 
 ---
 
@@ -47,17 +47,17 @@ The Poisson fit shows strong overdispersion (residual deviance 31,295 on 481 deg
 
 Test-set RMSE (same unit as the target, bikes per day):
 
+> The model code in `GLM_BikeSharing.Rmd` is up to date. The rendered report `GLM_BikeSharing.md` still shows the earlier run with `registered` and will match these numbers once the Rmd is knitted again.
+
 | Model | RMSE |
 |---|---:|
-| **Poisson** | **499.75** |
-| **Quasi-Poisson** | **499.75** |
-| Negative binomial | 630.65 |
-
-<img src="https://user-images.githubusercontent.com/103529789/182046949-22d38172-ce40-4076-bac6-f2238b2d78ab.png" width="600"/>
+| **Poisson** | **812.02** |
+| **Quasi-Poisson** | **812.02** |
+| Negative binomial | 838.05 |
 
 - Poisson and quasi-Poisson give identical predictions: quasi-Poisson only rescales the standard errors, the coefficients are the same.
-- Despite the overdispersion, Poisson predicts better than the negative binomial here. Overdispersion inflates the uncertainty of the coefficients, not their values.
-- An RMSE of about 500 bikes is small against a target that ranges up to 8,714 per day.
+- Despite the overdispersion, Poisson predicts slightly better than the negative binomial here. Overdispersion inflates the uncertainty of the coefficients, not their values.
+- An RMSE of about 800 bikes against a daily mean of about 4,500 is an honest baseline from weather and calendar alone. An earlier version kept `registered` as a predictor and reported an RMSE of 500, which was optimistic because of the leak.
 
 ---
 
